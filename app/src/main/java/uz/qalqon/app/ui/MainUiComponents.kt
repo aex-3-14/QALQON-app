@@ -17,6 +17,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import java.util.Locale
@@ -310,6 +311,7 @@ internal fun MainActivity.styleDialog(dialog: AlertDialog) {
         textSize = 20f
     }
     dialog.listView?.apply { setBackgroundColor(p.card) }
+    val dialogWidth = (resources.displayMetrics.widthPixels * .91f).toInt()
     val buttons = listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL,
         AlertDialog.BUTTON_NEGATIVE).mapNotNull { kind ->
         dialog.getButton(kind)?.takeIf { it.text.isNotBlank() }
@@ -320,6 +322,7 @@ internal fun MainActivity.styleDialog(dialog: AlertDialog) {
         if (oldBar != null && parent != null) {
             val index = parent.indexOfChild(oldBar)
             val actions = LinearLayout(this).apply {
+                if (oldBar.id != View.NO_ID) id = oldBar.id
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(dp(18), dp(8), dp(18), dp(18))
@@ -348,10 +351,26 @@ internal fun MainActivity.styleDialog(dialog: AlertDialog) {
             val params = if (parent is LinearLayout) LinearLayout.LayoutParams(-1, -2)
                          else ViewGroup.LayoutParams(-1, -2)
             parent.addView(actions, index, params)
+            val fallbackHeight = dp(8) + dp(18) + buttons.size * (dp(52) + dp(5))
+            val maxReserved = (resources.displayMetrics.heightPixels * 0.45f).toInt().coerceAtLeast(dp(52))
+            actions.measure(
+                View.MeasureSpec.makeMeasureSpec(dialogWidth, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            val reservedHeight = actions.measuredHeight.coerceAtLeast(fallbackHeight).coerceAtMost(maxReserved)
+            actions.minimumHeight = reservedHeight
+            val buttonPanelId = resources.getIdentifier("buttonPanel", "id", "android")
+            val buttonPanel = if (buttonPanelId != 0) dialog.findViewById<View>(buttonPanelId) else null
+            if (buttonPanel != null && buttonPanel !== actions) {
+                buttonPanel.minimumHeight = (reservedHeight + buttonPanel.paddingTop + buttonPanel.paddingBottom)
+                    .coerceAtMost(maxReserved)
+            } else if (parent is ScrollView) {
+                parent.minimumHeight = (reservedHeight + parent.paddingTop + parent.paddingBottom)
+                    .coerceAtMost(maxReserved)
+            }
         }
     }
-    dialog.window?.setLayout((resources.displayMetrics.widthPixels * .91f).toInt(),
-        ViewGroup.LayoutParams.WRAP_CONTENT)
+    dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
 }
 
 /** Warning stays actionable: users can inspect the actual findings before dismissing it. */
