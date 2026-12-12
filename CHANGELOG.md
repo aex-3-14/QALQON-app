@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2b (2026-12-12)
+- **UI-fix**
+
 ## 1.0.1b (2026-12-11)
 
 - **Faster AI Model Loading & 30 s Screen-Off Offload:** Added `"ort"` to `androidResources.noCompress` in `app/build.gradle.kts` for uncompressed APK mapping via `AiPhishingStore.openMappedBundledAsset` and direct `ByteBuffer` `OrtSession` creation (`PhishingDomainClassifier`), 3-lane parallel session/feature-table initialization, faster buffered JSON/PSL/brand-prefix initialization (`ModelJsonReader`, `BrandAndLureAnalyzer`, `PslParser`, `DomainFeatureExtractor`), repeat-reload SHA-256/warmup skip once verified on mapped assets, and `30 s` delayed screen-off offload (`ScreenOffOffloadController`, `SCREEN_OFF_OFFLOAD_MS`) triggered via `Quad9VpnService` `ACTION_SCREEN_OFF` and cancelled on `ACTION_SCREEN_ON`. Added `ScreenOffOffloadControllerTest`.
